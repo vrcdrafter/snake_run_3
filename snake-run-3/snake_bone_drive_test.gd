@@ -19,7 +19,7 @@ const SELF_BODY_LIFT_DESCENT_SPEED := 0.8
 @export_range(0.0, 5.0, 0.05) var stop_radius := 0.75
 @export_range(0.1, 8.0, 0.1) var stop_fade_distance := 2.0
 
-@export_range(0.0, 25.0, 0.1) var segment_acceleration := 12.0
+@export_range(0.0, 25.0, 0.1) var segment_acceleration := 6.0
 @export_range(0.1, 3.0, 0.05) var tail_drive_multiplier := 1.15
 @export_range(0.0, 1.0, 0.01) var thrust_wave_amount := 0.15
 @export_range(0.1, 10.0, 0.1) var wave_frequency := 3.3
@@ -36,6 +36,8 @@ const SELF_BODY_LIFT_DESCENT_SPEED := 0.8
 var _simulator: PhysicalBoneSimulator3D
 var _owner_root: Node3D
 var _target: Node3D
+var _navigation_anchor: Node3D
+var _navigation_agent: NavigationAgent3D
 var _head: PhysicalBone3D
 var _previous_bone: PhysicalBone3D
 var _collision_shape: CollisionShape3D
@@ -49,6 +51,11 @@ var _head_base_height := 0.0
 var _climb_hold_remaining := 0.0
 var _climb_offset := 0.0
 var _speed_multiplier := 1.0
+var _safe_navigation_velocity := Vector3.ZERO
+var _has_safe_navigation_velocity := false
+var _last_navigation_target := Vector3.ZERO
+var _navigation_target_initialized := false
+var _navigation_waypoint_distance := 0.0
 
 
 func is_bone_local_drive_test() -> bool:
@@ -72,12 +79,14 @@ func _ready() -> void:
 
 	_owner_root = _simulator.get_parent().get_parent().get_parent() as Node3D
 	_target = _owner_root.get_node_or_null(target_path) as Node3D
+	_navigation_anchor = _owner_root.get_node_or_null("NavigationAnchor3D") as Node3D
 	if _target == null:
 		var scene_root := get_tree().current_scene
 		if scene_root != null:
 			_target = scene_root.find_child("Target", true, false) as Node3D
 	_collision_shape = get_node_or_null("CollisionShape3D") as CollisionShape3D
 	can_sleep = false
+	PhysicsServer3D.body_set_enable_continuous_collision_detection(get_rid(), true)
 
 	var physical_bones: Array[PhysicalBone3D] = []
 	for child in _simulator.get_children():
@@ -88,10 +97,17 @@ func _ready() -> void:
 	_bone_count = physical_bones.size()
 	if not physical_bones.is_empty():
 		_head = physical_bones[0]
+	if _navigation_anchor != null:
+		_navigation_agent = _navigation_anchor.get_node_or_null("NavigationAgent3D") as NavigationAgent3D
+	if _navigation_agent != null and _bone_index == 0:
+		_navigation_agent.velocity_computed.connect(_on_navigation_velocity_computed)
 	if _bone_index > 0:
 		_previous_bone = physical_bones[_bone_index - 1]
 	for index in physical_bones.size():
 		var other_bone := physical_bones[index]
+		if abs(index - _bone_index) > 1:
+			# Prevent the articulated chain from locking against itself in tight turns.
+			add_collision_exception_with(other_bone)
 		if abs(index - _bone_index) <= 2:
 			_nearby_bone_rids.append(other_bone.get_rid())
 		else:
@@ -117,15 +133,40 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _head == null:
 		return
+	var goal_position := _target.global_position
+	if _target.has_method("get_navigation_target_position"):
+		goal_position = _target.call("get_navigation_target_position")
+	if _owner_root.has_method("get_navigation_goal_position"):
+		goal_position = _owner_root.call("get_navigation_goal_position", goal_position)
+	if _navigation_agent != null:
+		if _bone_index == 0:
+			# Keep the nav agent on the ground plane while the physical head raises.
+			var anchor_position := _head.global_position
+			anchor_position.y = _head_base_height
+			_navigation_anchor.global_position = anchor_position
+			if not _navigation_target_initialized or _last_navigation_target.distance_squared_to(goal_position) > 0.0625:
+				_navigation_agent.target_position = goal_position
+				_last_navigation_target = goal_position
+				_navigation_target_initialized = true
+		if NavigationServer3D.map_get_iteration_id(_navigation_agent.get_navigation_map()) == 0:
+			return
 
 	_elapsed += delta
 	var target_distance := 0.0
 	if _target != null:
-		var to_target := _target.global_position - _head.global_position
+		var to_target := goal_position - _head.global_position
 		to_target.y = 0.0
 		target_distance = to_target.length()
 		if target_distance > 0.0001:
-			_last_heading = to_target / target_distance
+			var steering_delta := to_target
+			if _bone_index == 0 and _navigation_agent != null:
+				steering_delta = _navigation_agent.get_next_path_position() - _head.global_position
+				steering_delta.y = 0.0
+				_navigation_waypoint_distance = steering_delta.length()
+			if steering_delta.length_squared() < 0.0001 and _bone_index == 0 and _navigation_agent != null:
+				_last_heading = Vector3.ZERO
+			else:
+				_last_heading = steering_delta.normalized()
 
 	if _bone_index == 0:
 		_update_self_climb(delta)
@@ -164,7 +205,17 @@ func _physics_process(delta: float) -> void:
 func _apply_head_navigation(distance_to_move: float) -> void:
 	var scaled_head_speed := head_speed * _speed_multiplier
 	var desired_speed := minf(scaled_head_speed, sqrt(2.0 * braking_acceleration * _speed_multiplier * distance_to_move))
+	if _navigation_agent != null:
+		# Brake for each path corner instead of carrying full speed into it.
+		var corner_brake_distance := maxf(_navigation_waypoint_distance - _navigation_agent.path_desired_distance, 0.0)
+		var corner_speed := sqrt(2.0 * braking_acceleration * _speed_multiplier * corner_brake_distance)
+		desired_speed = minf(desired_speed, corner_speed)
 	var desired_velocity := _last_heading * desired_speed
+	if _navigation_agent != null and _navigation_agent.avoidance_enabled:
+		_navigation_agent.velocity = desired_velocity
+		if _has_safe_navigation_velocity and _last_heading.length_squared() > 0.0001:
+			desired_velocity.x = _safe_navigation_velocity.x
+			desired_velocity.z = _safe_navigation_velocity.z
 	var head_velocity := linear_velocity
 	var vertical_control_active := _climb_offset > 0.001 or global_position.y > _head_base_height + 0.03
 	if vertical_control_active:
@@ -178,6 +229,11 @@ func _apply_head_navigation(distance_to_move: float) -> void:
 	if vertical_control_active:
 		steering_acceleration.y += float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 	PhysicsServer3D.body_apply_central_force(get_rid(), steering_acceleration * mass)
+
+
+func _on_navigation_velocity_computed(safe_velocity: Vector3) -> void:
+	_safe_navigation_velocity = safe_velocity
+	_has_safe_navigation_velocity = true
 
 
 func _update_self_climb(delta: float) -> void:
@@ -231,19 +287,20 @@ func _apply_segment_drive(forward_guide: Vector3, phase: float, drive_amount: fl
 	if drive_amount <= 0.001:
 		return
 
-	var axis := global_transform.basis.y
-	if _collision_shape != null:
-		axis = _collision_shape.global_transform.basis.y
-	if axis.length_squared() < 0.0001:
+	# Drive along the chain guide, not the capsule's instantaneous axis. A
+	# twisted or falling bone can point its capsule downward and otherwise
+	# thrust itself through the floor. Keep upward drive for self-climbing,
+	# while removing any downward propulsion.
+	var drive_axis := forward_guide
+	drive_axis.y = maxf(drive_axis.y, 0.0)
+	if drive_axis.length_squared() < 0.0001:
 		return
-	axis = axis.normalized()
-	if axis.dot(forward_guide) < 0.0:
-		axis = -axis
+	drive_axis = drive_axis.normalized()
 
 	var tail_fraction := float(_bone_index) / float(maxi(_bone_count - 1, 1))
 	var tail_scale := lerpf(1.0, tail_drive_multiplier, tail_fraction)
 	var wave_scale := 1.0 + thrust_wave_amount * sin(phase)
-	var force := axis * mass * segment_acceleration * _speed_multiplier * tail_scale * wave_scale * drive_amount
+	var force := drive_axis * mass * segment_acceleration * _speed_multiplier * tail_scale * wave_scale * drive_amount
 	PhysicsServer3D.body_apply_central_force(get_rid(), force)
 
 

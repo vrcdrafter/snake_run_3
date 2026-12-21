@@ -1523,6 +1523,20 @@ _data = {
 [node name="python_v4_" type="Node3D"]
 script = ExtResource("2_controller")
 
+[node name="NavigationAnchor3D" type="Node3D" parent="."]
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="NavigationAnchor3D"]
+debug_enabled = true
+path_desired_distance = 1.25
+target_desired_distance = 0.7
+radius = 0.35
+height = 0.6
+avoidance_enabled = true
+neighbor_distance = 3.0
+max_neighbors = 4
+time_horizon_agents = 0.8
+max_speed = 12.0
+
 [node name="snake_export" type="Node3D" parent="."]
 
 [node name="Skeleton3D" type="Skeleton3D" parent="snake_export"]

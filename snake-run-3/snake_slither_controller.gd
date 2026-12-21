@@ -2,6 +2,7 @@ extends Node3D
 ## Head-directed locomotion with active thrust and a travelling body wave.
 
 @export var target_path: NodePath = ^"../Target"
+@export var navigation_goal_offset := Vector3.ZERO
 @export_range(0.5, 3.0, 0.05) var speed_multiplier := 1.0
 @export_range(0.1, 8.0, 0.1) var head_speed := 3.6
 @export_range(0.1, 20.0, 0.1) var head_steering_gain := 3.5
@@ -10,7 +11,7 @@ extends Node3D
 @export_range(0.0, 5.0, 0.05) var stop_radius := 0.75
 @export_range(0.1, 8.0, 0.1) var stop_fade_distance := 2.0
 
-@export_range(0.0, 25.0, 0.1) var segment_acceleration := 12.0
+@export_range(0.0, 25.0, 0.1) var segment_acceleration := 6.0
 @export_range(0.1, 3.0, 0.05) var tail_drive_multiplier := 1.15
 @export_range(0.0, 1.0, 0.01) var thrust_wave_amount := 0.15
 
@@ -34,6 +35,10 @@ var _collision_shapes: Array[CollisionShape3D] = []
 var _bone_local_test := false
 var _elapsed := 0.0
 var _last_heading := Vector3.FORWARD
+
+
+func get_navigation_goal_position(target_position: Vector3) -> Vector3:
+	return target_position + navigation_goal_offset
 
 
 func _ready() -> void:
