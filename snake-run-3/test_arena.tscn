@@ -11,6 +11,9 @@ polygons = [PackedInt32Array(1, 0, 2), PackedInt32Array(2, 0, 3), PackedInt32Arr
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_670w1"]
 
+[sub_resource type="SphereShape3D" id="SphereShape3D_player"]
+radius = 0.35
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_target"]
 albedo_color = Color(1, 0.15, 0.1, 1)
 roughness = 0.4
@@ -18,9 +21,6 @@ roughness = 0.4
 [sub_resource type="SphereMesh" id="SphereMesh_target"]
 radius = 0.35
 height = 0.7
-
-[sub_resource type="SphereShape3D" id="SphereShape3D_player"]
-radius = 0.35
 
 [node name="Node3D" type="Node3D"]
 
@@ -53,13 +53,8 @@ mesh = SubResource("CapsuleMesh_670w1")
 
 [node name="python_v4_" parent="." instance=ExtResource("1_jypnh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.45167, 1.07071, 3.30147)
-speed_multiplier = 2.95
 navigation_goal_offset = Vector3(-1, 0, 0)
-
-[node name="python_v4_2" parent="." instance=ExtResource("1_jypnh")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.869661, 1.07071, 3.30147)
-speed_multiplier = 3.0
-navigation_goal_offset = Vector3(1, 0, 0)
+speed_multiplier = 2.95
 
 [node name="Target" type="CharacterBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.85, 12)
@@ -78,4 +73,3 @@ current = true
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.906308, 0.298836, -0.298836, 0, 0.707107, 0.707107, 0.422618, -0.640856, 0.640856, 0, 0, 0)
-

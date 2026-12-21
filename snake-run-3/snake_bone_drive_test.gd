@@ -133,11 +133,18 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _head == null:
 		return
+	if _bone_index == 0 and _owner_root.has_method("update_arrival_attack"):
+		_owner_root.call("update_arrival_attack", delta)
 	var goal_position := _target.global_position
 	if _target.has_method("get_navigation_target_position"):
 		goal_position = _target.call("get_navigation_target_position")
 	if _owner_root.has_method("get_navigation_goal_position"):
 		goal_position = _owner_root.call("get_navigation_goal_position", goal_position)
+	if _owner_root.has_method("get_arrival_goal_position"):
+		goal_position = _owner_root.call("get_arrival_goal_position", goal_position)
+	var arrival_velocity := Vector3.ZERO
+	if _owner_root.has_method("get_arrival_goal_velocity"):
+		arrival_velocity = _owner_root.call("get_arrival_goal_velocity")
 	if _navigation_agent != null:
 		if _bone_index == 0:
 			# Keep the nav agent on the ground plane while the physical head raises.
@@ -173,8 +180,11 @@ func _physics_process(delta: float) -> void:
 
 	var distance_to_move := maxf(target_distance - stop_radius, 0.0)
 	var drive_amount := clampf(distance_to_move / stop_fade_distance, 0.0, 1.0)
+	var is_magnetic_piling := _owner_root.has_method("is_magnetic_piling") and bool(_owner_root.call("is_magnetic_piling"))
+	if is_magnetic_piling:
+		drive_amount = 0.0
 	if _bone_index == 0:
-		_apply_head_navigation(distance_to_move)
+		_apply_head_navigation(distance_to_move, arrival_velocity)
 
 	var forward_guide := _last_heading
 	if _bone_index > 0 and _previous_bone != null:
@@ -199,10 +209,13 @@ func _physics_process(delta: float) -> void:
 			desired_axis = (forward_guide + side * wave_slope).normalized()
 
 	_apply_axis_alignment(desired_axis)
-	_apply_segment_drive(forward_guide, phase, drive_amount)
+	if is_magnetic_piling:
+		_owner_root.call("apply_magnetic_pull_for_bone", self)
+	else:
+		_apply_segment_drive(forward_guide, phase, drive_amount)
 
 
-func _apply_head_navigation(distance_to_move: float) -> void:
+func _apply_head_navigation(distance_to_move: float, arrival_velocity: Vector3) -> void:
 	var scaled_head_speed := head_speed * _speed_multiplier
 	var desired_speed := minf(scaled_head_speed, sqrt(2.0 * braking_acceleration * _speed_multiplier * distance_to_move))
 	if _navigation_agent != null:
@@ -210,7 +223,7 @@ func _apply_head_navigation(distance_to_move: float) -> void:
 		var corner_brake_distance := maxf(_navigation_waypoint_distance - _navigation_agent.path_desired_distance, 0.0)
 		var corner_speed := sqrt(2.0 * braking_acceleration * _speed_multiplier * corner_brake_distance)
 		desired_speed = minf(desired_speed, corner_speed)
-	var desired_velocity := _last_heading * desired_speed
+	var desired_velocity := _last_heading * desired_speed + arrival_velocity
 	if _navigation_agent != null and _navigation_agent.avoidance_enabled:
 		_navigation_agent.velocity = desired_velocity
 		if _has_safe_navigation_velocity and _last_heading.length_squared() > 0.0001:
