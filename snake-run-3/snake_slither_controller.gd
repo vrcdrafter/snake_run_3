@@ -2,6 +2,7 @@ extends Node3D
 ## Head-directed locomotion with active thrust and a travelling body wave.
 
 @export var target_path: NodePath = ^"../Target"
+@export_range(0.5, 3.0, 0.05) var speed_multiplier := 1.0
 @export_range(0.1, 8.0, 0.1) var head_speed := 3.6
 @export_range(0.1, 20.0, 0.1) var head_steering_gain := 3.5
 @export_range(0.1, 30.0, 0.1) var head_acceleration_limit := 18.0
@@ -48,6 +49,8 @@ func _ready() -> void:
 			bone.can_sleep = false
 			bone.linear_damp = body_linear_damp
 			bone.angular_damp = body_angular_damp
+			if bone.has_method("set_speed_multiplier"):
+				bone.call("set_speed_multiplier", speed_multiplier)
 			_bones.append(bone)
 
 	_bones.sort_custom(func(a, b):
@@ -80,12 +83,13 @@ func _physics_process(delta: float) -> void:
 	_elapsed += delta
 	var distance_to_move := maxf(target_distance - stop_radius, 0.0)
 	var drive_amount := clampf(distance_to_move / stop_fade_distance, 0.0, 1.0)
-	var desired_speed := minf(head_speed, sqrt(2.0 * braking_acceleration * distance_to_move))
+	var scaled_head_speed := head_speed * speed_multiplier
+	var desired_speed := minf(scaled_head_speed, sqrt(2.0 * braking_acceleration * speed_multiplier * distance_to_move))
 	var desired_velocity := _last_heading * desired_speed
 	var head_velocity := head.linear_velocity
 	head_velocity.y = 0.0
-	var steering_acceleration := (desired_velocity - head_velocity) * head_steering_gain
-	steering_acceleration = steering_acceleration.limit_length(head_acceleration_limit)
+	var steering_acceleration := (desired_velocity - head_velocity) * head_steering_gain * speed_multiplier
+	steering_acceleration = steering_acceleration.limit_length(head_acceleration_limit * speed_multiplier)
 	PhysicsServer3D.body_apply_central_force(head.get_rid(), steering_acceleration * head.mass)
 
 	var distance_along_body := 0.0
@@ -136,7 +140,7 @@ func _apply_segment_drive(index: int, bone: PhysicalBone3D, forward_guide: Vecto
 	var tail_fraction := float(index) / float(maxi(_bones.size() - 1, 1))
 	var tail_scale := lerpf(1.0, tail_drive_multiplier, tail_fraction)
 	var wave_scale := 1.0 + thrust_wave_amount * sin(phase)
-	var force := axis * bone.mass * segment_acceleration * tail_scale * wave_scale * drive_amount
+	var force := axis * bone.mass * segment_acceleration * speed_multiplier * tail_scale * wave_scale * drive_amount
 	PhysicsServer3D.body_apply_central_force(bone.get_rid(), force)
 
 

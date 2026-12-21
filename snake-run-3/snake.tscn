@@ -1,8 +1,8 @@
 [gd_scene load_steps=45 format=4 uid="uid://d0gs587jkj6ch"]
 
 [ext_resource type="Texture2D" uid="uid://c5a2xvukmlk8j" path="res://python_v4__snake_skin_cartoon.png" id="1_baghe"]
-[ext_resource type="Script" path="res://snake_slither_controller.gd" id="2_controller"]
-[ext_resource type="Script" path="res://snake_bone_drive_test.gd" id="3_bone_test"]
+[ext_resource type="Script" uid="uid://di58uk1lrs6nn" path="res://snake_slither_controller.gd" id="2_controller"]
+[ext_resource type="Script" uid="uid://bhfst7xe6t8pl" path="res://snake_bone_drive_test.gd" id="3_bone_test"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4g047"]
 resource_name = "Material"
@@ -1513,11 +1513,11 @@ tracks/34/keys = PackedFloat32Array(0, 1, 1.94683e-07, 0.0159001, 0.999874, 6.88
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_ub5bc"]
 _data = {
-"anim_ensnare_3": SubResource("Animation_uhed4"),
-"anim_ensnare_4": SubResource("Animation_4l57s"),
-"ensnare_1": SubResource("Animation_g5fv6"),
-"snake_exportAction": SubResource("Animation_scku7"),
-"straight": SubResource("Animation_yhua5")
+&"anim_ensnare_3": SubResource("Animation_uhed4"),
+&"anim_ensnare_4": SubResource("Animation_4l57s"),
+&"ensnare_1": SubResource("Animation_g5fv6"),
+&"snake_exportAction": SubResource("Animation_scku7"),
+&"straight": SubResource("Animation_yhua5")
 }
 
 [node name="python_v4_" type="Node3D"]
@@ -1772,7 +1772,7 @@ skin = SubResource("Skin_ix765")
 [node name="PhysicalBoneSimulator3D" type="PhysicalBoneSimulator3D" parent="snake_export/Skeleton3D"]
 
 [node name="Physical Bone neck_head" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -0.25)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -0.25)
 joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25, 0)
 bone_name = "neck.head"
@@ -1783,7 +1783,7 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_7wher")
 
 [node name="Physical Bone neck_002" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -0.75)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -0.75)
 joint_type = 1
 joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25, 0)
@@ -1798,7 +1798,7 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_belxc")
 
 [node name="Physical Bone neck_003" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -1.25)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -1.25)
 joint_type = 1
 joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25, 0)
@@ -1813,7 +1813,7 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_gvdvc")
 
 [node name="Physical Bone neck_004" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -1.75)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -1.75)
 joint_type = 1
 joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25, 0)
@@ -1828,7 +1828,7 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_w2lfa")
 
 [node name="Physical Bone neck_005" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -2.25)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -2.25)
 joint_type = 1
 joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25, 0)
@@ -1843,7 +1843,7 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_lb4hr")
 
 [node name="Physical Bone neck_006" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -2.75)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -2.75)
 joint_type = 1
 joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25, 0)
@@ -1858,7 +1858,7 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_68uom")
 
 [node name="Physical Bone neck_007" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -3.25)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -3.25)
 joint_type = 1
 joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25, 0)
@@ -1873,7 +1873,7 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_85veo")
 
 [node name="Physical Bone neck_008" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -3.75)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -3.75)
 joint_type = 1
 joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25, 0)
@@ -1888,7 +1888,7 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_ufycl")
 
 [node name="Physical Bone neck_009" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -4.25)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -4.25)
 joint_type = 1
 joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25, 0)
@@ -1903,7 +1903,7 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_ftn01")
 
 [node name="Physical Bone neck_010" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -4.75)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -4.75)
 joint_type = 1
 joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25, 0)
@@ -1918,7 +1918,7 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_au4bk")
 
 [node name="Physical Bone neck_011" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -5.25)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -5.25)
 joint_type = 1
 joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25, 0)
@@ -1933,7 +1933,7 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_mcac6")
 
 [node name="Physical Bone neck_012" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -5.75)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -5.75)
 joint_type = 1
 joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25, 0)
@@ -1948,7 +1948,7 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_w35ui")
 
 [node name="Physical Bone neck_013" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -6.25)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -6.25)
 joint_type = 1
 joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25, 0)
@@ -1963,7 +1963,7 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_6xg2g")
 
 [node name="Physical Bone neck_014" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -6.75)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -6.75)
 joint_type = 1
 joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25, 0)
@@ -1978,7 +1978,7 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_qpphj")
 
 [node name="Physical Bone neck_015" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -7.25)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -7.25)
 joint_type = 1
 joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25, 0)
@@ -1993,7 +1993,7 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_8no61")
 
 [node name="Physical Bone neck_016" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -7.75)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -7.75)
 joint_type = 1
 joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25, 0)
@@ -2008,7 +2008,7 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_1nqi2")
 
 [node name="Physical Bone neck_017" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -8.25)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -8.25)
 joint_type = 1
 joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25, 0)
@@ -2023,10 +2023,10 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_ow0wk")
 
 [node name="Physical Bone neck_018" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -8.75)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -8.75)
 joint_type = 1
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.250001)
-body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.250001, 0)
+joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25000095)
+body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25000095, 0)
 bone_name = "neck.018"
 joint_constraints/bias = 0.3
 joint_constraints/damping = 1.0
@@ -2038,7 +2038,7 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_2rxwc")
 
 [node name="Physical Bone neck_019" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -9.25)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -9.25)
 joint_type = 1
 joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25, 0)
@@ -2053,10 +2053,10 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_raixd")
 
 [node name="Physical Bone neck_020" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -9.75)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -9.75)
 joint_type = 1
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.250001)
-body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.250001, 0)
+joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25000095)
+body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25000095, 0)
 bone_name = "neck.020"
 joint_constraints/bias = 0.3
 joint_constraints/damping = 1.0
@@ -2068,7 +2068,7 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_j68iy")
 
 [node name="Physical Bone neck_021" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -10.25)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -10.25)
 joint_type = 1
 joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25, 0)
@@ -2083,10 +2083,10 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_npy33")
 
 [node name="Physical Bone neck_022" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -10.75)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -10.75)
 joint_type = 1
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.250001)
-body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.250001, 0)
+joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25000095)
+body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25000095, 0)
 bone_name = "neck.022"
 joint_constraints/bias = 0.3
 joint_constraints/damping = 1.0
@@ -2098,7 +2098,7 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_tukyo")
 
 [node name="Physical Bone neck_023" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -11.25)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -11.25)
 joint_type = 1
 joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25, 0)
@@ -2113,10 +2113,10 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_w2g0f")
 
 [node name="Physical Bone neck_024" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -11.75)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -11.75)
 joint_type = 1
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.250001)
-body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.250001, 0)
+joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25000095)
+body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25000095, 0)
 bone_name = "neck.024"
 joint_constraints/bias = 0.3
 joint_constraints/damping = 1.0
@@ -2128,7 +2128,7 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_aenfq")
 
 [node name="Physical Bone neck_025" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -12.25)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -12.25)
 joint_type = 1
 joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25, 0)
@@ -2143,10 +2143,10 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_v4rqe")
 
 [node name="Physical Bone neck_026" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -12.75)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -12.75)
 joint_type = 1
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.250001)
-body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.250001, 0)
+joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25000095)
+body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25000095, 0)
 bone_name = "neck.026"
 joint_constraints/bias = 0.3
 joint_constraints/damping = 1.0
@@ -2158,7 +2158,7 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_7877g")
 
 [node name="Physical Bone neck_027" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -13.25)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -13.25)
 joint_type = 1
 joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25, 0)
@@ -2173,10 +2173,10 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_6o8gh")
 
 [node name="Physical Bone neck_028" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -13.75)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -13.75)
 joint_type = 1
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.250001)
-body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.250001, 0)
+joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25000095)
+body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25000095, 0)
 bone_name = "neck.028"
 joint_constraints/bias = 0.3
 joint_constraints/damping = 1.0
@@ -2188,7 +2188,7 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_pw6ck")
 
 [node name="Physical Bone neck_029" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -14.25)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -14.25)
 joint_type = 1
 joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25, 0)
@@ -2203,10 +2203,10 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_saq03")
 
 [node name="Physical Bone neck_030" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -14.75)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -14.75)
 joint_type = 1
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.250001)
-body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.250001, 0)
+joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25000095)
+body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25000095, 0)
 bone_name = "neck.030"
 joint_constraints/bias = 0.3
 joint_constraints/damping = 1.0
@@ -2218,7 +2218,7 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_7req3")
 
 [node name="Physical Bone neck_031" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -15.25)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -15.25)
 joint_type = 1
 joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25, 0)
@@ -2233,10 +2233,10 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_58vgy")
 
 [node name="Physical Bone neck_032" type="PhysicalBone3D" parent="snake_export/Skeleton3D/PhysicalBoneSimulator3D"]
-transform = Transform3D(1, 2.38419e-07, 0, -2.38419e-07, 1, 0, 0, 0, 1, 0, 0, -15.75)
+transform = Transform3D(1, 2.3841854e-07, 0, -2.3841854e-07, 1, 0, 0, 0, 1, 0, 0, -15.75)
 joint_type = 1
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.250001)
-body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.250001, 0)
+joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25000095)
+body_offset = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.25000095, 0)
 bone_name = "neck.032"
 joint_constraints/bias = 0.3
 joint_constraints/damping = 1.0
@@ -2249,5 +2249,5 @@ shape = SubResource("CapsuleShape3D_t6fy2")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {
-"": SubResource("AnimationLibrary_ub5bc")
+&"": SubResource("AnimationLibrary_ub5bc")
 }

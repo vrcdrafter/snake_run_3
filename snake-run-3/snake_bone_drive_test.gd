@@ -48,6 +48,7 @@ var _last_heading := Vector3.FORWARD
 var _head_base_height := 0.0
 var _climb_hold_remaining := 0.0
 var _climb_offset := 0.0
+var _speed_multiplier := 1.0
 
 
 func is_bone_local_drive_test() -> bool:
@@ -56,6 +57,10 @@ func is_bone_local_drive_test() -> bool:
 
 func is_self_climbing() -> bool:
 	return _climb_offset > 0.01
+
+
+func set_speed_multiplier(value: float) -> void:
+	_speed_multiplier = clampf(value, 0.5, 3.0)
 
 
 func _ready() -> void:
@@ -157,7 +162,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _apply_head_navigation(distance_to_move: float) -> void:
-	var desired_speed := minf(head_speed, sqrt(2.0 * braking_acceleration * distance_to_move))
+	var scaled_head_speed := head_speed * _speed_multiplier
+	var desired_speed := minf(scaled_head_speed, sqrt(2.0 * braking_acceleration * _speed_multiplier * distance_to_move))
 	var desired_velocity := _last_heading * desired_speed
 	var head_velocity := linear_velocity
 	var vertical_control_active := _climb_offset > 0.001 or global_position.y > _head_base_height + 0.03
@@ -167,8 +173,8 @@ func _apply_head_navigation(distance_to_move: float) -> void:
 		desired_velocity.y = clampf(height_error * 3.0, -SELF_BODY_LIFT_DESCENT_SPEED, SELF_BODY_LIFT_RISE_SPEED)
 	else:
 		head_velocity.y = 0.0
-	var steering_acceleration := (desired_velocity - head_velocity) * head_steering_gain
-	steering_acceleration = steering_acceleration.limit_length(head_acceleration_limit)
+	var steering_acceleration := (desired_velocity - head_velocity) * head_steering_gain * _speed_multiplier
+	steering_acceleration = steering_acceleration.limit_length(head_acceleration_limit * _speed_multiplier)
 	if vertical_control_active:
 		steering_acceleration.y += float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 	PhysicsServer3D.body_apply_central_force(get_rid(), steering_acceleration * mass)
@@ -237,7 +243,7 @@ func _apply_segment_drive(forward_guide: Vector3, phase: float, drive_amount: fl
 	var tail_fraction := float(_bone_index) / float(maxi(_bone_count - 1, 1))
 	var tail_scale := lerpf(1.0, tail_drive_multiplier, tail_fraction)
 	var wave_scale := 1.0 + thrust_wave_amount * sin(phase)
-	var force := axis * mass * segment_acceleration * tail_scale * wave_scale * drive_amount
+	var force := axis * mass * segment_acceleration * _speed_multiplier * tail_scale * wave_scale * drive_amount
 	PhysicsServer3D.body_apply_central_force(get_rid(), force)
 
 
