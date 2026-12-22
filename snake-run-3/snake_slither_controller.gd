@@ -28,6 +28,7 @@ extends Node3D
 @export_range(0.1, 8.0, 0.1) var magnetic_max_speed := 3.6
 @export_range(0.05, 1.5, 0.05) var magnetic_target_spread := 0.35
 @export_range(0.1, 1.5, 0.05) var magnetic_target_height := 0.7
+@export_range(0.0, 3.0, 0.05) var pile_pull_strength := 1.0
 
 @export_range(0.0, 25.0, 0.1) var segment_acceleration := 6.0
 @export_range(0.1, 3.0, 0.05) var tail_drive_multiplier := 1.15
@@ -285,7 +286,7 @@ func _apply_magnetic_pull(index: int, bone: PhysicalBone3D) -> void:
 		desired_velocity = to_goal.normalized() * desired_speed
 	var acceleration := (desired_velocity - bone.linear_velocity) * magnetic_damping
 	acceleration = acceleration.limit_length(magnetic_max_acceleration)
-	PhysicsServer3D.body_apply_central_force(bone.get_rid(), acceleration * bone.mass)
+	PhysicsServer3D.body_apply_central_force(bone.get_rid(), acceleration * pile_pull_strength * bone.mass)
 
 
 func _segment_tangent(index: int) -> Vector3:
