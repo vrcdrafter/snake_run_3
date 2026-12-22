@@ -55,7 +55,25 @@ mesh = SubResource("CapsuleMesh_670w1")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.45167, 1.07071, 3.30147)
 navigation_goal_offset = Vector3(-1, 0, 0)
 speed_multiplier = 3.0
-wrap_trigger_distance = 0.95
+arrival_behavior = 2
+
+[node name="python_v4_2" parent="." instance=ExtResource("1_jypnh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.210434, 1.07071, 3.30147)
+navigation_goal_offset = Vector3(-1, 0, 0)
+speed_multiplier = 3.0
+arrival_behavior = 2
+
+[node name="python_v4_3" parent="." instance=ExtResource("1_jypnh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.210434, 1.07071, -15.191002)
+navigation_goal_offset = Vector3(-1, 0, 0)
+speed_multiplier = 3.0
+arrival_behavior = 2
+
+[node name="python_v4_4" parent="." instance=ExtResource("1_jypnh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.035328, 1.07071, -15.191002)
+navigation_goal_offset = Vector3(-1, 0, 0)
+speed_multiplier = 3.0
+arrival_behavior = 2
 
 [node name="Target" type="CharacterBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.85, 12)

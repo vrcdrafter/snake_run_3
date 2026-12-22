@@ -13,7 +13,7 @@ extends Node3D
 
 @export_group("Arrival Attack")
 @export var enable_arrival_attack := true
-@export_enum("Magnetic pile:0", "Orbit:1") var arrival_behavior := 0
+@export_enum("Magnetic pile:0", "Orbit:1", "Neighbor wave (experimental):2") var arrival_behavior := 0
 @export_range(0.5, 4.0, 0.05) var wrap_trigger_distance := 1.5
 @export_range(1.5, 20.0, 0.1) var attack_release_distance := 4.0
 @export_range(0.4, 2.0, 0.05) var wrap_radius := 0.7
@@ -60,8 +60,22 @@ var _active_wrap_direction := 1
 var _is_piling := false
 var _magnetic_pick_timer := 0.0
 var _magnetized_segments: Array[int] = []
+var _magnetic_wave_front: Array[int] = []
+var _magnetic_wave_stage_elapsed := 0.0
+var _magnetic_wave_center_index := -1
+var _magnetic_wave_start_angle := 0.0
 var _magnetic_offsets: Dictionary = {}
 var _random := RandomNumberGenerator.new()
+
+const MAGNETIC_WAVE_ARRIVAL_DISTANCE := 0.4
+const NEIGHBOR_WAVE_STAGE_DELAY := 0.25
+const NEIGHBOR_WAVE_TARGET_RADIUS := 0.64
+const NEIGHBOR_WAVE_ANGLE_STEP := 0.77
+const NEIGHBOR_WAVE_VERTICAL_CLEARANCE := 0.05
+const NEIGHBOR_WAVE_PULL_MULTIPLIER := 20.0
+const NEIGHBOR_WAVE_FOLLOW_PULL_MULTIPLIER := 12.0
+const NEIGHBOR_WAVE_ALIGNMENT_MULTIPLIER := 2.0
+const NEIGHBOR_WAVE_ROLL_ALIGNMENT_STRENGTH := 4.0
 
 
 func get_navigation_goal_position(target_position: Vector3) -> Vector3:
@@ -79,21 +93,23 @@ func update_arrival_attack(delta: float) -> void:
 	if (_is_wrapping or _is_piling) and player_distance >= release_distance:
 		_reset_arrival_attack()
 	if enable_arrival_attack and not _is_wrapping and not _is_piling and player_distance <= wrap_trigger_distance:
-		if arrival_behavior == 0:
-			_begin_magnetic_pile()
-		else:
+		if arrival_behavior == 1:
 			_is_wrapping = true
 			_wrap_angle = atan2(head.global_position.z - _target.global_position.z, head.global_position.x - _target.global_position.x)
+		else:
+			_begin_magnetic_pile()
 
 	if _is_wrapping:
 		_wrap_angle += float(_active_wrap_direction) * wrap_angular_speed * delta
-	if _is_piling and _magnetized_segments.size() < _bones.size() - 1:
+	if _is_piling and arrival_behavior == 0 and _magnetized_segments.size() < _bones.size() - 1:
 		_magnetic_pick_timer -= delta
 		if _magnetic_pick_timer <= 0.0:
 			for _pick in magnetic_segments_per_pick:
 				if not _select_magnetic_segment():
 					break
 			_magnetic_pick_timer = magnetic_pick_interval * _random.randf_range(0.8, 1.2)
+	elif _is_piling and arrival_behavior == 2:
+		_advance_magnetic_wave(delta)
 
 
 func _reset_arrival_attack() -> void:
@@ -102,6 +118,10 @@ func _reset_arrival_attack() -> void:
 	_wrap_angle = 0.0
 	_magnetic_pick_timer = 0.0
 	_magnetized_segments.clear()
+	_magnetic_wave_front.clear()
+	_magnetic_wave_stage_elapsed = 0.0
+	_magnetic_wave_center_index = -1
+	_magnetic_wave_start_angle = 0.0
 	_magnetic_offsets.clear()
 
 
@@ -229,6 +249,8 @@ func _physics_process(delta: float) -> void:
 				side = side.normalized()
 				var wave_slope := wave_amplitude * wave_number * cos(phase) * drive_amount
 				desired_axis = (tangent + side * wave_slope).normalized()
+		if _is_piling and arrival_behavior == 2 and _magnetic_offsets.has(index):
+			desired_axis = _neighbor_wave_tangent(index)
 
 		_apply_axis_alignment(index, bone, desired_axis)
 		if _is_piling:
@@ -243,9 +265,72 @@ func _begin_magnetic_pile() -> void:
 	var middle_start := maxi(1, int(float(_bones.size()) * 0.35))
 	var middle_end := mini(_bones.size(), int(ceil(float(_bones.size()) * 0.65)))
 	var center_index := _random.randi_range(middle_start, middle_end - 1)
+	if arrival_behavior == 2:
+		_magnetic_wave_stage_elapsed = 0.0
+		_magnetic_wave_center_index = center_index
+		var from_target := _bones[center_index].global_position - _target.global_position
+		from_target.y = 0.0
+		if from_target.length_squared() < 0.0001:
+			from_target = -_last_heading
+		_magnetic_wave_start_angle = atan2(from_target.z, from_target.x)
+		_magnetic_wave_front = [center_index]
+		_magnetize_segment(center_index)
+		return
+
 	var cluster_start := center_index - int(magnetic_initial_cluster_size / 2)
 	for index in range(cluster_start, cluster_start + magnetic_initial_cluster_size):
 		_magnetize_segment(index)
+
+
+func _advance_magnetic_wave(delta: float) -> void:
+	if _magnetic_wave_front.is_empty():
+		return
+
+	var front_arrived := true
+	for index in _magnetic_wave_front:
+		if not _magnetic_segment_has_arrived(index):
+			front_arrived = false
+			break
+	if not front_arrived:
+		# Let the center anchor reach the player first. After that, keep the
+		# neighbor wave advancing even if physics prevents a pair from settling.
+		if _magnetized_segments.size() == 1:
+			return
+		_magnetic_wave_stage_elapsed += delta
+		if _magnetic_wave_stage_elapsed < NEIGHBOR_WAVE_STAGE_DELAY:
+			return
+
+	var next_front: Array[int] = []
+	for index in _magnetic_wave_front:
+		var neighbors: Array[int] = [index - 1, index + 1]
+		for neighbor in neighbors:
+			if neighbor <= 0 or neighbor >= _bones.size() or _magnetized_segments.has(neighbor):
+				continue
+			_magnetize_segment(neighbor)
+			if _magnetic_offsets.has(neighbor):
+				next_front.append(neighbor)
+	_magnetic_wave_front = next_front
+	_magnetic_wave_stage_elapsed = 0.0
+
+
+func _magnetic_segment_has_arrived(index: int) -> bool:
+	if not _magnetic_offsets.has(index):
+		return false
+
+	var goal: Vector3 = _target.global_position + _magnetic_offsets[index]
+	var bone := _bones[index]
+	return bone.global_position.distance_squared_to(goal) <= MAGNETIC_WAVE_ARRIVAL_DISTANCE * MAGNETIC_WAVE_ARRIVAL_DISTANCE
+
+
+func _neighbor_wave_tangent(index: int) -> Vector3:
+	var angle := _magnetic_wave_start_angle + float(index - _magnetic_wave_center_index) * NEIGHBOR_WAVE_ANGLE_STEP
+	var previous_angle := angle - NEIGHBOR_WAVE_ANGLE_STEP
+	var current_goal := Vector3(cos(angle), 0.0, sin(angle)) * NEIGHBOR_WAVE_TARGET_RADIUS
+	var previous_goal := Vector3(cos(previous_angle), 0.0, sin(previous_angle)) * NEIGHBOR_WAVE_TARGET_RADIUS
+	var tangent := previous_goal - current_goal
+	if tangent.length_squared() < 0.0001:
+		return _segment_tangent(index)
+	return tangent.normalized()
 
 
 func _select_magnetic_segment() -> bool:
@@ -268,11 +353,46 @@ func _magnetize_segment(index: int) -> void:
 	if index <= 0 or index >= _bones.size() or _magnetized_segments.has(index):
 		return
 	_magnetized_segments.append(index)
-	_magnetic_offsets[index] = Vector3(
-		_random.randf_range(-magnetic_target_spread, magnetic_target_spread),
-		_random.randf_range(0.05, magnetic_target_height),
-		_random.randf_range(-magnetic_target_spread, magnetic_target_spread)
-	)
+	if arrival_behavior == 2:
+		var angle := _magnetic_wave_start_angle + float(index - _magnetic_wave_center_index) * NEIGHBOR_WAVE_ANGLE_STEP
+		_magnetic_offsets[index] = Vector3(
+			cos(angle) * NEIGHBOR_WAVE_TARGET_RADIUS,
+			_neighbor_wave_height_offset(index),
+			sin(angle) * NEIGHBOR_WAVE_TARGET_RADIUS
+		)
+	else:
+		_magnetic_offsets[index] = Vector3(
+			_random.randf_range(-magnetic_target_spread, magnetic_target_spread),
+			_random.randf_range(0.05, magnetic_target_height),
+			_random.randf_range(-magnetic_target_spread, magnetic_target_spread)
+		)
+
+
+func _neighbor_wave_height_offset(index: int) -> float:
+	var player_height := 0.7
+	var center_offset := 0.0
+	var collision_shape := _target.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if collision_shape != null and collision_shape.shape != null:
+		center_offset = collision_shape.global_position.y - _target.global_position.y
+		if collision_shape.shape is SphereShape3D:
+			player_height = (collision_shape.shape as SphereShape3D).radius * 2.0
+		elif collision_shape.shape is CapsuleShape3D:
+			player_height = (collision_shape.shape as CapsuleShape3D).height
+		elif collision_shape.shape is CylinderShape3D:
+			player_height = (collision_shape.shape as CylinderShape3D).height
+		elif collision_shape.shape is BoxShape3D:
+			player_height = (collision_shape.shape as BoxShape3D).size.y
+		player_height *= collision_shape.global_transform.basis.y.length()
+
+	var half_height := maxf((player_height - NEIGHBOR_WAVE_VERTICAL_CLEARANCE * 2.0) * 0.5, 0.0)
+	if index < _magnetic_wave_center_index:
+		var steps_to_head := maxi(_magnetic_wave_center_index, 1)
+		var progress_to_head := float(_magnetic_wave_center_index - index) / float(steps_to_head)
+		return center_offset + half_height * progress_to_head
+
+	var steps_to_tail := maxi(_bones.size() - 1 - _magnetic_wave_center_index, 1)
+	var progress_to_tail := float(index - _magnetic_wave_center_index) / float(steps_to_tail)
+	return center_offset - half_height * progress_to_tail
 
 
 func _apply_magnetic_pull(index: int, bone: PhysicalBone3D) -> void:
@@ -286,7 +406,15 @@ func _apply_magnetic_pull(index: int, bone: PhysicalBone3D) -> void:
 		desired_velocity = to_goal.normalized() * desired_speed
 	var acceleration := (desired_velocity - bone.linear_velocity) * magnetic_damping
 	acceleration = acceleration.limit_length(magnetic_max_acceleration)
-	PhysicsServer3D.body_apply_central_force(bone.get_rid(), acceleration * pile_pull_strength * bone.mass)
+	var behavior_pull_multiplier := 1.0
+	if arrival_behavior == 2:
+		behavior_pull_multiplier = NEIGHBOR_WAVE_PULL_MULTIPLIER
+		if index != _magnetic_wave_center_index:
+			behavior_pull_multiplier = NEIGHBOR_WAVE_FOLLOW_PULL_MULTIPLIER
+	PhysicsServer3D.body_apply_central_force(
+		bone.get_rid(),
+		acceleration * pile_pull_strength * behavior_pull_multiplier * bone.mass
+	)
 
 
 func _segment_tangent(index: int) -> Vector3:
@@ -348,5 +476,35 @@ func _apply_axis_alignment(index: int, bone: PhysicalBone3D, desired_axis: Vecto
 		var roll_error := atan2(current_axis.dot(dorsal_axis.cross(upright_axis)), clampf(dorsal_axis.dot(upright_axis), -1.0, 1.0))
 		var roll_speed := bone.angular_velocity.dot(current_axis)
 		torque += current_axis * (roll_error * roll_strength - roll_speed * roll_damping)
-	torque = torque.limit_length(alignment_torque_limit)
+	if _is_piling and arrival_behavior == 2 and _magnetic_offsets.has(index):
+		var neighbor_dorsal := _get_neighbor_wave_dorsal(index, current_axis)
+		if neighbor_dorsal.length_squared() > 0.0001:
+			var neighbor_roll_error := atan2(
+				current_axis.dot(dorsal_axis.cross(neighbor_dorsal)),
+				clampf(dorsal_axis.dot(neighbor_dorsal), -1.0, 1.0)
+			)
+			torque += current_axis * neighbor_roll_error * NEIGHBOR_WAVE_ROLL_ALIGNMENT_STRENGTH
+	var active_torque_limit := alignment_torque_limit
+	if _is_piling and arrival_behavior == 2 and _magnetic_offsets.has(index):
+		active_torque_limit *= NEIGHBOR_WAVE_ALIGNMENT_MULTIPLIER
+	torque = torque.limit_length(active_torque_limit)
 	PhysicsServer3D.body_apply_torque(bone.get_rid(), torque)
+
+
+func _get_neighbor_wave_dorsal(index: int, current_axis: Vector3) -> Vector3:
+	var reference := Vector3.ZERO
+	var neighbor_indices: Array[int] = [index - 1, index + 1]
+	for neighbor_index in neighbor_indices:
+		if neighbor_index <= 0 or neighbor_index >= _bones.size() or not _magnetic_offsets.has(neighbor_index):
+			continue
+		var neighbor_bone := _bones[neighbor_index]
+		var neighbor_shape := _collision_shapes[neighbor_index]
+		var neighbor_dorsal := neighbor_bone.global_transform.basis.x
+		if neighbor_shape != null:
+			neighbor_dorsal = neighbor_shape.global_transform.basis.z
+		neighbor_dorsal -= current_axis * neighbor_dorsal.dot(current_axis)
+		if neighbor_dorsal.length_squared() > 0.0001:
+			reference += neighbor_dorsal.normalized()
+	if reference.length_squared() < 0.0001:
+		return Vector3.ZERO
+	return reference.normalized()
